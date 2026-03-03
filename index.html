@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GwadaDegen Hub | Elite Casino & Rewards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff8c00; /* Orange Gwada */
+            --primary-glow: rgba(255, 140, 0, 0.6);
+            --bg-dark: #070707;
+            --card-bg: rgba(15, 15, 15, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --dlive-yellow: #ffd200;
+            --wheel-red: #ff4444;
+        }
+
+        body {
+            margin: 0; font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark); color: #ffffff;
+            overflow-x: hidden; min-height: 100vh;
+        }
+
+        /* FOND DYNAMIQUE */
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a0f00 0%, #070707 100%); z-index: -2;
+        }
+
+        .chips-background { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .floating-chip { position: absolute; opacity: 0.15; filter: drop-shadow(0 0 15px rgba(0,0,0,0.9)); animation: slowFloat 10s ease-in-out infinite alternate; }
+        @keyframes slowFloat { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-30px) rotate(15deg); } }
+
+        /* LAYOUT GRID */
+        .main-wrapper {
+            max-width: 1000px; margin: 40px auto; padding: 20px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 25px;
+            padding-bottom: 80px;
+        }
+
+        .glass-panel {
+            background: var(--card-bg); backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 30px;
+            padding: 30px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            transition: 0.3s ease; text-decoration: none; color: inherit; position: relative;
+        }
+
+        .glass-panel:hover { border-color: var(--primary-color); transform: translateY(-5px); }
+
+        /* HEADER */
+        .header-box { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; gap: 20px;}
+        .profile-pic { width: 100px; height: 100px; border-radius: 25px; border: 2px solid var(--primary-color); box-shadow: 0 0 20px var(--primary-glow); object-fit: cover;}
+        .badge-live { background: rgba(255, 140, 0, 0.1); color: var(--primary-color); border: 1px solid var(--primary-color); padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.7rem; display: inline-block; margin-bottom: 8px; }
+        
+        .tokens-display { 
+            background: rgba(0,0,0,0.6); padding: 12px 25px; border-radius: 50px; 
+            border: 1px solid var(--primary-color); color: var(--primary-color); font-weight: 900;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        /* BOUTONS ACTIONS */
+        .btn-action {
+            background: var(--primary-color); color: #000; padding: 15px;
+            border-radius: 12px; font-weight: 900; border: none; cursor: pointer; width: 100%;
+            transition: 0.2s; text-decoration: none; font-family: Montserrat; text-transform: uppercase;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-action:hover { opacity: 0.8; transform: scale(1.02); }
+        
+        .btn-partner {
+            display: block; text-align: center; padding: 12px; border-radius: 12px;
+            border: 1px solid var(--glass-border); color: #fff; text-decoration: none; margin-top: 10px;
+            background: rgba(255,255,255,0.05); font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .btn-partner:hover { background: rgba(255,255,255,0.1); border-color: var(--primary-color); }
+
+        /* MODALS */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(10px);
+            z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-box { background: #0a0a0a; border: 2px solid var(--primary-color); border-radius: 30px; padding: 40px; text-align: center; width: 90%; max-width: 400px; position: relative;}
+        .close-modal { position: absolute; top: 15px; right: 25px; font-size: 2rem; cursor: pointer; color: white; }
+        
+        .auth-input {
+            width: 100%; padding: 12px; margin: 10px 0; border-radius: 12px;
+            border: 1px solid #333; background: #111; color: white; box-sizing: border-box;
+        }
+
+        /* ROUE DAILY */
+        .wheel-wrapper { position: relative; width: 220px; height: 220px; margin: 20px auto; }
+        .wheel-circle { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #222; transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1); }
+        .wheel-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #fff; z-index: 20; }
+
+        /* DESIGN BLACKJACK ADDED */
+        .bj-table { 
+            background: radial-gradient(circle, #004d26 0%, #002d16 100%); 
+            border: 5px solid #3d2b1f; border-radius: 20px; padding: 20px; margin-bottom: 20px;
+        }
+        .hand-container { min-height: 120px; margin: 10px 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .card {
+            width: 60px; height: 90px; background: white; color: black; border-radius: 8px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 1.2rem; box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            animation: slideIn 0.3s ease-out;
+        }
+        .card.red { color: #ff4444; }
+        .bj-controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        .bet-input { background: #111; border: 1px solid var(--primary-color); color: white; padding: 10px; border-radius: 10px; width: 80px; text-align: center; }
+
+        /* ANIMATION PULSE */
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 10px rgba(255, 140, 0, 0.2); } 50% { box-shadow: 0 0 30px rgba(255, 140, 0, 0.5); } 100% { box-shadow: 0 0 10px rgba(255, 140, 0, 0.2); } }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* FOOTER */
+        .footer-prevention {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #000;
+            color: #888; text-align: center; padding: 10px; font-size: 0.75rem;
+            border-top: 1px solid #333; z-index: 900;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper { grid-template-columns: 1fr; }
+            .header-box { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="chips-background" id="chipsBG"></div>
+
+<div class="main-wrapper">
+    
+    <div class="glass-panel header-box">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <img src="https://i.ibb.co/fYbZf0td/a2bec7b9-06ae-11f1-ae5e-1abaa1b7fe23.png" class="profile-pic">
+            <div style="text-align: left;">
+                <span class="badge-live">🔴 ÉLITE DEGEN</span>
+                <h1 style="margin:0; font-family: Montserrat; font-weight:900; font-size: 2.2rem; background: linear-gradient(to right, #fff, var(--primary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">GWADADEGEN</h1>
+                
+                <div style="display:flex; gap:10px; align-items: center; margin-top: 10px;">
+                    <a href="https://dlive.tv/GwadaDegen" target="_blank" class="btn-action" style="background: var(--dlive-yellow); padding: 10px 20px; font-size: 0.85rem; width: auto;">
+                        <i class="fas fa-play"></i> REJOINDRE LE LIVE
+                    </a>
+                    <button id="logout-btn" style="display:none; background:none; border:none; color:#ff4444; cursor:pointer; font-weight:bold; font-size: 0.8rem; text-decoration: underline;">Quitter</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="logged-out-nav">
+            <button id="nav-login-btn" class="btn-action" style="padding: 12px 20px; font-size: 0.9rem;">SE CONNECTER <i class="fas fa-user"></i></button>
+        </div>
+
+        <div class="tokens-display" id="tokens-display" style="display:none;">
+            <i class="fas fa-coins"></i> <span id="user-tokens">0</span>
+        </div>
+    </div>
+
+    <div class="glass-panel" style="grid-column: span 2; text-align: center; border: 2px solid var(--primary-color); background: linear-gradient(145deg, rgba(255,140,0,0.1) 0%, rgba(0,0,0,0.8) 100%); animation: pulse-glow 3s infinite;">
+        <h2 style="font-family: Montserrat; color: var(--primary-color); margin-top: 0; font-size: 2rem; font-weight:900; text-transform: uppercase;">Partenaire Officiel Razed</h2>
+        <p style="font-size: 1.1rem; margin-bottom: 25px; opacity:0.8;">Utilise le code <strong style="color:var(--primary-color)">GWADADEGEN</strong> pour tes bonus !</p>
+        <a href="https://www.razed.com/signup/?raf=gwadadegen" target="_blank" class="btn-action" style="font-size: 1.3rem; padding: 20px 50px; width: auto;">🚀 JOUER SUR RAZED</a>
+    </div>
+
+    <div class="glass-panel" style="text-align:center;">
+        <h3 style="color: var(--dlive-yellow); margin:0; font-family: Montserrat;">DAILY REWARD</h3>
+        <p style="font-size:0.8rem; opacity:0.6;">Récupère tes points gratuits</p>
+        <button id="openDaily" class="btn-partner" style="border-color: var(--dlive-yellow); color: var(--dlive-yellow); width: 100%;"><i class="fas fa-gift"></i> TOURNE LA ROUE</button>
+    </div>
+
+    <div class="glass-panel" style="text-align:center; border-color: rgba(255, 68, 68, 0.3);">
+        <h3 style="color: var(--wheel-red); margin:0; font-family: Montserrat;">CADEAUX DEGEN</h3>
+        <p style="font-size:0.8rem; opacity:0.6;">Points requis : 2000</p>
+        <button id="openPremium" class="btn-partner" style="background: var(--wheel-red); width: 100%; border: none;"><i class="fas fa-gem"></i> VOIR LES LOTS</button>
+    </div>
+
+    <div class="glass-panel" style="grid-column: span 2; text-align: center; cursor: pointer;" id="openBJ">
+        <h3 style="color: var(--primary-color); margin:0; font-family: Montserrat; font-weight:900;">BLACKJACK</h3>
+        <p style="font-size:0.9rem; opacity:0.7;">Good luck</p>
+        <div class="btn-partner" style="font-size:1.1rem;"><i class="fas fa-spade"></i> JOUER AU BLACKJACK</div>
+    </div>
+
+    <div class="glass-panel" style="grid-column: span 2; display: flex; justify-content: center; gap: 20px;">
+        <a href="https://discord.gg/uCZ4Dcq7rp" target="_blank" class="btn-partner" style="background: #5865F2; border:none; width: 220px; margin: 0; font-size:1rem;"><i class="fab fa-discord"></i> DISCORD</a>
+        <a href="https://www.instagram.com/gwadadegen" target="_blank" class="btn-partner" style="background: #E1306C; border:none; width: 220px; margin: 0; font-size:1rem;"><i class="fab fa-instagram"></i> INSTAGRAM</a>
+    </div>
+</div>
+
+<div id="modalAuth" class="modal-overlay">
+    <div class="modal-box">
+        <span class="close-modal">&times;</span>
+        <h2 style="font-family: Montserrat; color: var(--primary-color); margin-top: 0;">AUTHENTIFICATION</h2>
+        <div id="auth-error" style="color: #ff4444; font-size: 0.85rem; margin-bottom: 10px; font-weight: bold;"></div>
+        <input type="email" id="email" class="auth-input" placeholder="Email">
+        <input type="password" id="password" class="auth-input" placeholder="Mot de passe">
+        <button id="login-btn" class="btn-action" style="margin-top: 10px;">SE CONNECTER</button>
+        <button id="signup-btn" class="btn-action" style="background: transparent; color: white; border: 1px solid #333; margin-top: 10px;">S'INSCRIRE</button>
+    </div>
+</div>
+
+<div id="modalDaily" class="modal-overlay">
+    <div class="modal-box">
+        <span class="close-modal">&times;</span>
+        <h2 style="color: var(--dlive-yellow); font-family: Montserrat;">DAILY SPIN</h2>
+        <div class="wheel-wrapper">
+            <div id="wheelDaily" class="wheel-circle" style="background: conic-gradient(var(--primary-color) 0 90deg, #222 90deg 180deg, var(--primary-color) 180deg 270deg, #222 270deg 360deg);"></div>
+            <div class="wheel-pointer"></div>
+        </div>
+        <button id="spinDailyBtn" class="btn-action">LANCER LE SPIN</button>
+        <p id="daily-res" style="margin-top:15px; font-weight:bold;"></p>
+    </div>
+</div>
+
+<div id="modalBJ" class="modal-overlay">
+    <div class="modal-box" style="max-width: 500px;">
+        <span class="close-modal">&times;</span>
+        <h2 style="font-family: Montserrat; color: var(--primary-color);">♠️ BLACKJACK ELITE</h2>
+        
+        <div id="bj-setup">
+            <p>Mise minimale : 50 jetons</p>
+            <input type="number" id="bj-bet-amount" class="bet-input" value="100" min="50">
+            <button id="start-bj-btn" class="btn-action" style="margin-top: 15px;">DISTRIBUER</button>
+        </div>
+
+        <div id="bj-game" style="display:none;">
+            <div class="bj-table">
+                <div style="font-size: 0.8rem; opacity: 0.7;">BANQUE : <span id="dealer-score">?</span></div>
+                <div id="dealer-hand" class="hand-container"></div>
+                <hr style="border: 0.5px solid rgba(255,255,255,0.1); margin: 15px 0;">
+                <div id="player-hand" class="hand-container"></div>
+                <div style="font-size: 0.8rem; opacity: 0.7;">TA MAIN : <span id="player-score">0</span></div>
+            </div>
+            <div class="bj-controls">
+                <button id="bj-hit" class="btn-action" style="background: #444; color: white;">CARTE</button>
+                <button id="bj-stand" class="btn-action">RESTER</button>
+            </div>
+        </div>
+        <p id="bj-msg" style="margin-top: 15px; font-weight: bold; min-height: 1.2em;"></p>
+    </div>
+</div>
+
+<div class="footer-prevention">
+    🔞 <strong>JEU RESPONSABLE :</strong> Le jeu comporte des risques (endettement, dépendance). Appelez le 09 74 75 13 13. INTERDIT AUX MOINS DE 18 ANS.
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB63Ul3ni1B9mpWDAw48eDLjSr3kisvFFQ",
+      authDomain: "gwadadegen.firebaseapp.com",
+      projectId: "gwadadegen",
+      storageBucket: "gwadadegen.firebasestorage.app",
+      messagingSenderId: "109791175876",
+      appId: "1:109791175876:web:89a9cac00628559189d591",
+      measurementId: "G-71RPS4X58S"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let tokens = 0;
+    let lastDailySpin = 0;
+
+    // --- JETONS DÉCO ---
+    const bg = document.getElementById('chipsBG');
+    for (let i = 0; i < 15; i++) {
+        const chip = document.createElement('img');
+        chip.src = "https://i.ibb.co/DfSPTGsz/pngtree-poker-chip-png-image-6091092.png";
+        chip.className = 'floating-chip';
+        chip.style.width = Math.random() * 40 + 30 + 'px';
+        chip.style.top = Math.random() * 90 + 'vh';
+        chip.style.left = Math.random() * 90 + 'vw';
+        bg.appendChild(chip);
+    }
+
+    // --- LOGIQUE FIREBASE ---
+    const updateUI = (user) => {
+        if(user) {
+            document.getElementById('logged-out-nav').style.display = 'none';
+            document.getElementById('logout-btn').style.display = 'block';
+            document.getElementById('tokens-display').style.display = 'flex';
+            document.getElementById('modalAuth').style.display = 'none';
+            loadUserData(user.uid);
+        } else {
+            document.getElementById('logged-out-nav').style.display = 'block';
+            document.getElementById('logout-btn').style.display = 'none';
+            document.getElementById('tokens-display').style.display = 'none';
+        }
+    };
+
+    const loadUserData = async (uid) => {
+        const docRef = doc(db, "users", uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            tokens = docSnap.data().tokens || 0;
+            lastDailySpin = docSnap.data().lastDaily || 0;
+        } else {
+            tokens = 1000;
+            await setDoc(docRef, { tokens: 1000, lastDaily: 0 });
+        }
+        document.getElementById('user-tokens').innerText = tokens;
+    };
+
+    async function syncTokens(newAmount) {
+        tokens = newAmount;
+        document.getElementById('user-tokens').innerText = tokens;
+        if(currentUser) { await updateDoc(doc(db, "users", currentUser.uid), { tokens: tokens }); }
+    }
+
+    // --- EVENTS MODALS ---
+    const openModal = (id) => document.getElementById(id).style.display = 'flex';
+    document.querySelectorAll('.close-modal').forEach(x => x.onclick = () => x.closest('.modal-overlay').style.display = 'none');
+    
+    const checkAuth = (callback) => {
+        if(!currentUser) { openModal('modalAuth'); } else { callback(); }
+    };
+
+    document.getElementById('nav-login-btn').onclick = () => openModal('modalAuth');
+    document.getElementById('logout-btn').onclick = () => signOut(auth);
+
+    // --- AUTH ACTIONS ---
+    document.getElementById('signup-btn').onclick = () => {
+        const e = document.getElementById('email').value, p = document.getElementById('password').value;
+        createUserWithEmailAndPassword(auth, e, p).catch(err => document.getElementById('auth-error').innerText = "Erreur inscription");
+    };
+
+    document.getElementById('login-btn').onclick = () => {
+        const e = document.getElementById('email').value, p = document.getElementById('password').value;
+        signInWithEmailAndPassword(auth, e, p).catch(err => document.getElementById('auth-error').innerText = "Email ou mot de passe incorrect");
+    };
+
+    onAuthStateChanged(auth, (user) => { currentUser = user; updateUI(user); });
+
+    // --- DAILY SPIN ---
+    document.getElementById('openDaily').onclick = () => checkAuth(() => {
+        const now = Date.now();
+        const diff = now - lastDailySpin;
+        if(diff < 86400000) {
+            alert(`Reviens dans ${Math.ceil((86400000 - diff) / 3600000)} heures !`);
+        } else {
+            openModal('modalDaily');
+        }
+    });
+
+    document.getElementById('spinDailyBtn').onclick = async () => {
+        const btn = document.getElementById('spinDailyBtn');
+        btn.disabled = true;
+        let deg = 1800 + Math.floor(Math.random() * 360);
+        document.getElementById('wheelDaily').style.transform = `rotate(${deg}deg)`;
+        setTimeout(async () => {
+            let win = 500;
+            lastDailySpin = Date.now();
+            await updateDoc(doc(db, "users", currentUser.uid), { lastDaily: lastDailySpin });
+            await syncTokens(tokens + win);
+            document.getElementById('daily-res').innerText = `+${win} JETONS AJOUTÉS !`;
+            document.getElementById('daily-res').style.color = "var(--primary-color)";
+        }, 4000);
+    };
+
+    // --- LOGIQUE BLACKJACK ---
+    let deck = [], playerHand = [], dealerHand = [], currentBet = 0;
+
+    function createDeck() {
+        const suits = ['♠', '♣', '♥', '♦'];
+        const values = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+        deck = [];
+        for (let s of suits) { for (let v of values) { deck.push({v, s}); } }
+        deck.sort(() => Math.random() - 0.5);
+    }
+
+    function getScore(hand) {
+        let score = 0, aces = 0;
+        for (let c of hand) {
+            if (['J','Q','K'].includes(c.v)) score += 10;
+            else if (c.v === 'A') { score += 11; aces++; }
+            else score += parseInt(c.v);
+        }
+        while (score > 21 && aces > 0) { score -= 10; aces--; }
+        return score;
+    }
+
+    function renderHand(hand, elementId, hideFirst = false) {
+        const el = document.getElementById(elementId);
+        el.innerHTML = '';
+        hand.forEach((c, i) => {
+            const card = document.createElement('div');
+            card.className = `card ${(c.s === '♥' || c.s === '♦') ? 'red' : ''}`;
+            card.innerHTML = (hideFirst && i === 0) ? '?' : `<div>${c.v}</div><div style="font-size:0.8rem">${c.s}</div>`;
+            el.appendChild(card);
+        });
+    }
+
+    document.getElementById('openBJ').onclick = () => checkAuth(() => {
+        document.getElementById('bj-setup').style.display = 'block';
+        document.getElementById('bj-game').style.display = 'none';
+        document.getElementById('bj-msg').innerText = '';
+        openModal('modalBJ');
+    });
+
+    document.getElementById('start-bj-btn').onclick = async () => {
+        currentBet = parseInt(document.getElementById('bj-bet-amount').value);
+        if (isNaN(currentBet) || currentBet > tokens || currentBet < 50) return alert("Mise invalide ou insuffisante !");
+        
+        await syncTokens(tokens - currentBet);
+        createDeck();
+        playerHand = [deck.pop(), deck.pop()];
+        dealerHand = [deck.pop(), deck.pop()];
+        document.getElementById('bj-setup').style.display = 'none';
+        document.getElementById('bj-game').style.display = 'block';
+        updateTable(true);
+    };
+
+    function updateTable(hideDealer) {
+        renderHand(playerHand, 'player-hand');
+        renderHand(dealerHand, 'dealer-hand', hideDealer);
+        document.getElementById('player-score').innerText = getScore(playerHand);
+        document.getElementById('dealer-score').innerText = hideDealer ? '?' : getScore(dealerHand);
+    }
+
+    document.getElementById('bj-hit').onclick = () => {
+        playerHand.push(deck.pop());
+        updateTable(true);
+        if (getScore(playerHand) > 21) endBJ('Bust ! Tu as dépassé 21.', 0);
+    };
+
+    document.getElementById('bj-stand').onclick = async () => {
+        while (getScore(dealerHand) < 17) { dealerHand.push(deck.pop()); }
+        updateTable(false);
+        let p = getScore(playerHand), d = getScore(dealerHand);
+        if (d > 21 || p > d) endBJ('GAGNÉ ! 🚀', currentBet * 2);
+        else if (p === d) endBJ('ÉGALITÉ !', currentBet);
+        else endBJ('LA BANQUE GAGNE.', 0);
+    };
+
+    async function endBJ(msg, payout) {
+        document.getElementById('bj-msg').innerText = msg;
+        if (payout > 0) await syncTokens(tokens + payout);
+        setTimeout(() => {
+            document.getElementById('bj-setup').style.display = 'block';
+            document.getElementById('bj-game').style.display = 'none';
+        }, 3000);
+    }
+
+    document.getElementById('openPremium').onclick = () => alert("La boutique de cadeaux arrive très bientôt !");
+</script>
+</body>
+</html>
